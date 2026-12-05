@@ -1,0 +1,48 @@
+name: Comprobar web publicada
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/check-live.yml
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Comparar HTML servido con versión aprobada
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, urllib.request, time
+          from concurrent.futures import ThreadPoolExecutor
+          config = json.load(open("release.json"))
+          root = "https://aratzirakasle-lgtm.github.io/ATHLETIC-DATA-360-WEB/"
+          def check(item):
+              label, suffix, fresh = item
+              headers = {"Accept-Encoding": "identity", "User-Agent": "ATHLETIC-web-integrity-check"}
+              if fresh:
+                  headers["Cache-Control"] = "no-cache"
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(root + suffix, headers=headers), timeout=90) as r:
+                      digest = hashlib.sha256()
+                      size = 0
+                      while chunk := r.read(1024*1024):
+                          size += len(chunk)
+                          digest.update(chunk)
+                      sha = digest.hexdigest()
+                      print(label, "status", r.status, "bytes", size, "sha256", sha, "cache", r.headers.get("X-Cache"), "age", r.headers.get("Age"), "etag", r.headers.get("ETag"), flush=True)
+                      return size == config["bytes"] and sha == config["sha256"]
+              except Exception as e:
+                  print(label, type(e).__name__, str(e), flush=True)
+                  return False
+          items = [("root", "", False), ("index", "index.html", False), ("fresh", "?verify="+str(time.time_ns()), True)]
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              results = list(pool.map(check, items))
+          print("Matches:", dict(zip([i[0] for i in items], results)))
+          if not all(results):
+              raise SystemExit("One or more public URLs do not match approved HTML")
+          PY
