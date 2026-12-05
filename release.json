@@ -1,1 +1,9 @@
-{"mode":"preview"}
+{
+  "mode": "release",
+  "version": 828,
+  "run_id": 47573952298,
+  "artifact": "ATHLETIC-DATA-360-V828",
+  "sha256": "d32d55c63c1c605760302538964ac094b706672c5e0ccc7bda16e254bd773703",
+  "bytes": 72514185,
+  "publication_allowed": true
+}
