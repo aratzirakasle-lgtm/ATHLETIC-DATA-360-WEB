@@ -1,0 +1,61 @@
+name: Publicar web aprobada
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - release.json
+      - index.html
+      - prepare_site.py
+      - test_prepare_site.py
+      - .github/workflows/pages.yml
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Probar controles de publicación
+        run: python3 -m unittest -v test_prepare_site
+      - name: Validar descriptor de publicación
+        id: release
+        run: python3 prepare_site.py --outputs "$GITHUB_OUTPUT"
+      - name: Exigir autorización de lectura de artefactos
+        if: steps.release.outputs.mode == 'release'
+        env:
+          TOKEN: ${{ secrets.PRIVATE_ARTIFACT_TOKEN }}
+        run: test -n "$TOKEN" || { echo "Falta autorización de lectura"; exit 1; }
+      - name: Recuperar exclusivamente el HTML seleccionado
+        if: steps.release.outputs.mode == 'release'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.PRIVATE_ARTIFACT_TOKEN }}
+          repository: aratzirakasle-lgtm/ATHLETIC-DATA-360
+          run-id: ${{ steps.release.outputs.run_id }}
+          name: ${{ steps.release.outputs.artifact }}
+          path: _incoming
+      - name: Verificar bytes y preparar solo index.html
+        run: python3 prepare_site.py --prepare
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          retention-days: 1
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
