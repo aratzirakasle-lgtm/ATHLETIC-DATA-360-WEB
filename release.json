@@ -1,9 +1,9 @@
 {
   "mode": "release",
-  "version": 829,
-  "run_id": 47581357577,
-  "artifact": "ATHLETIC-DATA-360-V829",
-  "sha256": "f1a40574c8dce257b00b05ff41bab7c98cfca277520bff465eede275ff2e1932",
-  "bytes": 72532293,
+  "version": 830,
+  "run_id": 47583191502,
+  "artifact": "ATHLETIC-DATA-360-V830",
+  "sha256": "aa8b4397365b06f693546f6520da7c8db69da27234abd2e8ade76fdfaec9c244",
+  "bytes": 72519144,
   "publication_allowed": true
 }
