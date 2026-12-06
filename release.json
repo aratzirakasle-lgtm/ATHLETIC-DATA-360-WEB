@@ -1,9 +1,9 @@
 {
   "mode": "release",
-  "version": 836,
-  "run_id": 47630446413,
-  "artifact": "ATHLETIC-DATA-360-V836",
-  "sha256": "a6446dad6b0fb4456c4c50c50b1cfa5fb93be423947c46c1cd69034ed80e1712",
-  "bytes": 72557320,
+  "version": 837,
+  "run_id": 47631955322,
+  "artifact": "ATHLETIC-DATA-360-V837",
+  "sha256": "5f6cfcba9f17c278896d0d0f9e16a7098454e583880188c961b3018483b392e2",
+  "bytes": 72557473,
   "publication_allowed": true
 }
